@@ -1,8 +1,5 @@
-# web-act
+# web-act (địa chỉ cũ)
 
-Bản công khai của trang web ACT trên GitHub Pages: https://nbc-elabel.github.io/web-act/
+Trang web ACT đã chuyển sang https://giaiphapvacongngheactvietnam.github.io/, kho [giaiphapvacongngheactvietnam.github.io](https://github.com/giaiphapvacongngheACTVietNam/giaiphapvacongngheactvietnam.github.io).
 
-Kho này không chứa bài viết. `chep.mjs` chép trang từ máy chủ của ACT, `.github/workflows/dang.yml` chạy mỗi 15 phút từ 7 giờ đến 23 giờ (giờ Việt Nam). Không có gì đổi thì bỏ qua; máy chủ không trả lời thì giữ nguyên bản đang chạy.
-
-- Cập nhật ngay: thẻ **Actions** → **Cập nhật trang web** → **Run workflow**.
-- Gắn tên miền riêng: **Settings** → **Pages** → **Custom domain**, trỏ DNS về GitHub Pages, rồi đổi `goc` trong `config/web.json` của kho chính sang tên miền mới.
+Kho này chỉ giữ cho các đường dẫn cũ https://nbc-elabel.github.io/web-act/ tự chuyển sang địa chỉ mới (`chuyen.mjs`). Trang Chính sách bảo mật và Điều khoản vẫn xem được tại đây.
