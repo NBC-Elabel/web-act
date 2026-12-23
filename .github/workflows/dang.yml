@@ -2,8 +2,8 @@ name: Cập nhật trang web
 # Giờ UTC: mỗi 15 phút từ 07:00 đến 22:59 giờ Việt Nam, thêm một lượt sau nửa đêm để đổi ngày
 on:
   schedule:
-    - cron: '7,22,37,52 0-15 * * *'
-    - cron: '6 17 * * *'
+    - cron: '4,19,34,49 0-15 * * *'
+    - cron: '9 17 * * *'
   push:
     branches: [main]
   workflow_dispatch:
