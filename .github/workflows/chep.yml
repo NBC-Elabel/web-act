@@ -27,7 +27,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.dang.outputs.page_url }}
+      url: ${{ steps.dang1.outputs.page_url || steps.dang2.outputs.page_url }}
     outputs:
       luc: ${{ steps.gio.outputs.luc }}
       hen: ${{ steps.gio.outputs.hen }}
@@ -54,7 +54,14 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - if: steps.chep.outputs.co_moi == '1'
-        id: dang
+        id: dang1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # GitHub có lúc chưa thấy gói vừa tải lên ("No artifacts named github-pages"), chờ rồi đăng lại một lần
+      - if: steps.dang1.outcome == 'failure'
+        run: sleep 45
+      - if: steps.dang1.outcome == 'failure'
+        id: dang2
         uses: actions/deploy-pages@v5
   hen:
     needs: chep
