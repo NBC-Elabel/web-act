@@ -3,6 +3,7 @@
 // Dùng: node chep.mjs [thư mục ra] [thư mục nhớ đệm ảnh]
 //   MAY_CHU  địa chỉ máy chủ, có dấu / cuối; nhiều địa chỉ thì cách nhau bằng dấu cách, thử lần lượt
 //   GOC      địa chỉ chính thức của bản này, có dấu / cuối; khác địa chỉ máy chủ ghi thì thay trong mọi trang
+//            (chỉ dùng khi máy chủ còn ghi địa chỉ github.io; máy chủ ghi tên miền riêng thì theo máy chủ)
 //   BAT_BUOC 1 thì chép lại dù không có gì đổi
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ for (const m of (process.env.MAY_CHU || 'https://23.94.128.180/ http://23.94.128
   try { goi = await tai(`${m}ban-sao.json`, 2); MAY_CHU = m; break; } catch (e) { console.log(`Không đọc được từ ${m}: ${e.cause?.code || e.message}`); }
 }
 if (!goi) throw new Error('Máy chủ không trả lời, giữ nguyên bản đang chạy');
-const ds = JSON.parse(goi), tep = Object.entries(ds.tep || {}), gocCu = ds.goc, GOC = process.env.GOC || ds.goc;
+const ds = JSON.parse(goi), tep = Object.entries(ds.tep || {}), gocCu = ds.goc, GOC = /^https:\/\/[^/]+\.github\.io\//.test(gocCu || '') && process.env.GOC || gocCu; // máy chủ đã ghi tên miền riêng thì theo máy chủ, khỏi sửa quy trình ở kho gọi
 if (GOC !== gocCu) { ds.goc = GOC; ds.ma += '-' + GOC.length; goi = Buffer.from(JSON.stringify(ds)); }
 const chu = b => GOC === gocCu ? b : Buffer.from(b.toString('utf8').replaceAll(gocCu, GOC).replaceAll(encodeURIComponent(gocCu), encodeURIComponent(GOC)));
 if (!/^https:\/\//.test(ds.goc) || !ds.trang?.includes('index.html') || ![...ds.trang, ...tep.map(([d]) => d)].every(hopLe)) throw new Error('Danh mục từ máy chủ không đúng, giữ nguyên bản đang chạy');
