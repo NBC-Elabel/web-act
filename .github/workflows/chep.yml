@@ -1,0 +1,79 @@
+name: Chép trang web ACT
+# Quy trình dùng chung: kho giaiphapvacongngheactvietnam.github.io gọi tới đây, nên sửa ở kho này là đủ.
+# Chép trang từ máy chủ rồi đăng lên GitHub Pages của kho gọi. Lịch của GitHub hay chạy trễ hoặc bỏ lượt,
+# nên mỗi lượt xong thì việc "hen" chờ 15 phút (đêm 1 giờ) rồi tự gọi lượt sau. Lịch ở kho gọi chỉ để nối lại khi chuỗi bị đứt.
+on:
+  workflow_call:
+    inputs:
+      goc:
+        description: 'Địa chỉ chính thức, có dấu / cuối'
+        type: string
+        required: true
+      bat_buoc:
+        description: 'Chép lại dù không có gì đổi'
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  chep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: trang-web
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    outputs:
+      luc: ${{ steps.gio.outputs.luc }}
+      hen: ${{ steps.gio.outputs.hen }}
+    steps:
+      - id: gio
+        run: |
+          echo "luc=$(date +%s)" >> "$GITHUB_OUTPUT"
+          h=$(TZ=Asia/Ho_Chi_Minh date +%-H); [ "$h" -ge 6 ] && [ "$h" -lt 23 ] && echo "hen=hen-15-phut" >> "$GITHUB_OUTPUT" || echo "hen=hen-1-gio" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with: { repository: NBC-Elabel/web-act }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/cache@v6
+        with:
+          path: .nho-anh
+          key: anh-${{ github.run_id }}
+          restore-keys: anh-
+      - id: chep
+        run: node chep.mjs _site .nho-anh
+        env:
+          GOC: ${{ inputs.goc }}
+          BAT_BUOC: ${{ inputs.bat_buoc && '1' || '0' }}
+      - if: steps.chep.outputs.co_moi == '1'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+      - if: steps.chep.outputs.co_moi == '1'
+        id: dang
+        uses: actions/deploy-pages@v5
+  hen:
+    needs: chep
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Thời gian chờ đặt ở Settings → Environments → Wait timer của kho gọi, trong lúc chờ không tốn máy của GitHub
+    environment: ${{ needs.chep.outputs.hen || 'hen-1-gio' }}
+    concurrency:
+      group: hen-gio
+      cancel-in-progress: true
+    permissions:
+      actions: write
+    steps:
+      - name: Gọi lượt sau
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LUC: ${{ needs.chep.outputs.luc }}
+        run: |
+          # chưa đặt thời gian chờ thì vẫn cách nhau ít nhất 10 phút, không chạy dồn dập
+          da=$(( $(date +%s) - ${LUC:-$(date +%s)} )); [ "$da" -ge 600 ] || sleep $(( 600 - da ))
+          tep=${GITHUB_WORKFLOW_REF%@*}; gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/${tep##*/}/dispatches" -f ref=main
